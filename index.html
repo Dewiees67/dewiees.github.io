@@ -195,34 +195,38 @@
 
     .about-story p:last-child { margin-bottom: 0; }
 
-    .why-box, .bq-box {
-      background: rgba(56, 189, 248, 0.07);
-      border-left: 3px solid var(--accent);
-      padding: 18px 22px;
-      border-radius: 0 10px 10px 0;
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
       margin-bottom: 28px;
     }
 
-    .why-box strong, .bq-box-title {
+    .story-box {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--accent);
+      padding: 18px 20px;
+      border-radius: 0 10px 10px 0;
+    }
+
+    .story-box-title {
       color: var(--text);
       display: block;
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .why-box p {
-      color: var(--muted);
       font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 6px;
     }
 
-    .bq-box ol {
-      padding-left: 20px;
+    .story-box p, .story-box ol {
       color: var(--muted);
-      font-size: 0.93rem;
+      font-size: 0.9rem;
+    }
+
+    .story-box ol {
+      padding-left: 18px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .kpi-grid {
@@ -468,8 +472,23 @@
         </div>
       </div>
       <p class="section-desc">
-        A retail store can bring in over $2 million in sales and still lose money on popular items. Working with 9,994 Superstore order records, I cleaned out 17 duplicate rows in PostgreSQL (leaving 9,977 valid orders) and built a Power BI dashboard to trace where profit margins were leaking.
+        <strong>Context:</strong> A retail store can bring in over $2 million in sales and still lose money on popular items. I chose this dataset because margin leakage due to unmonitored discounting is one of the most common commercial problems a Data Analyst is asked to investigate.
       </p>
+
+      <div class="story-grid">
+        <div class="story-box">
+          <span class="story-box-title">1. Problem Statement</span>
+          <p>
+            Top-line sales looked healthy across all regions, yet overall net profit margin sat at 12.47%. The goal was to pinpoint which product sub-categories were losing money and identify the exact discount threshold where orders flip into a net loss.
+          </p>
+        </div>
+        <div class="story-box">
+          <span class="story-box-title">2. Data Understanding &amp; Preparation</span>
+          <p>
+            Audited 9,994 raw retail order records in PostgreSQL. Identified and removed 17 exact duplicate rows via <code>SELECT DISTINCT</code> (leaving 9,977 valid transactions), cast sales and profit columns to exact numeric types, and engineered order-level profit margins and discount tiers.
+          </p>
+        </div>
+      </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
@@ -504,16 +523,9 @@
         <img src="dashboard.png" alt="Power BI Superstore Sales and Profitability Dashboard" />
       </div>
 
-      <div class="why-box">
-        <strong>Why I ran this analysis:</strong>
-        <p>
-          Top-line sales numbers looked healthy across every region, so I wanted to check whether aggressive promotional discounts were quietly eating away at net profit—and which specific products were dragging the margin down.
-        </p>
-      </div>
-
       <div class="insights-grid">
         <div class="card">
-          <h3>1. High Revenue Doesn't Guarantee Profit</h3>
+          <h3>Key Insight 1: High Revenue Doesn't Guarantee Profit</h3>
           <ul>
             <li><span class="tag-loss">Tables (-$17,725)</span>, <span class="tag-loss">Bookcases (-$3,473)</span>, and <span class="tag-loss">Supplies (-$1,189)</span> are the only sub-categories losing money despite steady order volume.</li>
             <li>Meanwhile, <span class="tag-gain">Copiers ($55,618; 37.2% margin)</span> and <span class="tag-gain">Phones ($44,516)</span> carry most of the company's profit.</li>
@@ -521,7 +533,7 @@
         </div>
 
         <div class="card">
-          <h3>2. Discounts Past 20% Flip Orders Into a Loss</h3>
+          <h3>Key Insight 2: Discounts Past 20% Flip Orders Into a Loss</h3>
           <ul>
             <li>Orders with <strong>0% discount</strong> bring in $320.8K profit, and <strong>1–20% discounts</strong> still stay comfortably profitable ($100.8K).</li>
             <li>Once discounts cross 20%, margins collapse: <span class="tag-loss">21–40% loses -$35.8K</span> and <span class="tag-loss">&gt;40% loses -$99.6K</span>.</li>
@@ -529,7 +541,7 @@
         </div>
 
         <div class="card">
-          <h3>3. What the Store Should Do Next</h3>
+          <h3>Recommendations</h3>
           <ul>
             <li><strong>Put a 20% Cap on Standard Discounts:</strong> Require manager sign-off for anything above 20%, especially in the <em>Central</em> region (3.38% margin).</li>
             <li><strong>Revisit Furniture Pricing &amp; Shipping:</strong> Re-evaluate supplier and delivery costs for <em>Tables</em> and <em>Bookcases</em> instead of discounting them further.</li>
@@ -538,7 +550,7 @@
       </div>
 
       <div class="card">
-        <h3>PostgreSQL Deduplication &amp; Margin Query</h3>
+        <h3>SQL Data Cleaning &amp; Margin Calculation</h3>
         <pre><code>CREATE TABLE clean_superstore AS
 SELECT DISTINCT
     "Ship Mode" AS ship_mode,
@@ -568,16 +580,24 @@ FROM raw_superstore;</code></pre>
         </div>
       </div>
       <p class="section-desc">
-        Replacing staff is expensive, yet teams often rely on guesswork about why employees quit. I explored the IBM HR dataset (1,470 employee records) in Python to test whether overtime hours, monthly pay, and department workload show a measurable link to resignation rates.
+        <strong>Context:</strong> Replacing staff is expensive, yet teams often rely on guesswork about why employees quit. I selected the IBM HR dataset (1,470 records) to demonstrate how exploratory analysis and statistical testing in Python can validate people-analytics hypotheses.
       </p>
 
-      <div class="bq-box">
-        <div class="bq-box-title">Business Questions</div>
-        <ol>
-          <li>Does working overtime have a significant relationship with employee attrition?</li>
-          <li>Is there a difference in monthly income between employees who leave and those who stay?</li>
-          <li>Which departments have the highest employee attrition rates?</li>
-        </ol>
+      <div class="story-grid">
+        <div class="story-box">
+          <span class="story-box-title">1. Problem Statement (Business Questions)</span>
+          <ol>
+            <li>Does working overtime have a significant relationship with employee attrition?</li>
+            <li>Is there a difference in monthly income between employees who leave and those who stay?</li>
+            <li>Which departments have the highest employee attrition rates?</li>
+          </ol>
+        </div>
+        <div class="story-box">
+          <span class="story-box-title">2. Data Understanding &amp; Preparation</span>
+          <p>
+            Inspected 1,470 employee records across 35 variables using <code>pandas</code>. Verified zero missing values and no duplicate entries, removed 4 non-informative constant columns (<code>EmployeeCount</code>, <code>Over18</code>, <code>StandardHours</code>, <code>EmployeeNumber</code>), and created binary attrition flags for Chi-Square and T-Test analysis.
+          </p>
+        </div>
       </div>
 
       <div class="kpi-grid">
@@ -615,7 +635,7 @@ FROM raw_superstore;</code></pre>
 
       <div class="insights-grid">
         <div class="card">
-          <h3>1. Overtime and Employee Attrition</h3>
+          <h3>Key Insight 1: Overtime and Employee Attrition</h3>
           <ul>
             <li>Employees who work overtime have a higher attrition rate (<span class="tag-loss">30.5%</span>) compared to those who don't (<span class="tag-gain">10.4%</span>).</li>
             <li>A Chi-Square test shows a statistically significant relationship between overtime status and employee attrition (p &lt; 0.001).</li>
@@ -623,7 +643,7 @@ FROM raw_superstore;</code></pre>
         </div>
 
         <div class="card">
-          <h3>2. Compensation Gap</h3>
+          <h3>Key Insight 2: Compensation Gap</h3>
           <ul>
             <li>Employees who left the company had a noticeably lower median monthly income (<strong>~$3,200</strong>) compared to those who stayed (<strong>~$5,200</strong>).</li>
             <li>Lower salary brackets and early-career positions show higher attrition patterns.</li>
@@ -631,7 +651,7 @@ FROM raw_superstore;</code></pre>
         </div>
 
         <div class="card">
-          <h3>3. HR Retention Recommendations</h3>
+          <h3>Recommendations</h3>
           <ul>
             <li><strong>Review Overtime Workloads:</strong> Evaluate workload distribution and consider compensatory leave for employees who frequently work overtime.</li>
             <li><strong>Focus on High-Attrition Departments:</strong> Review retention strategies in <em>Sales</em> (20.6%) and <em>HR</em> (19.0%), where attrition rates are relatively high.</li>
@@ -684,4 +704,3 @@ FROM raw_superstore;</code></pre>
 
 </body>
 </html>
-
